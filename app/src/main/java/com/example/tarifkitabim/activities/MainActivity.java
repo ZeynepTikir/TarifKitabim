@@ -2,6 +2,8 @@ package com.example.tarifkitabim.activities;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
@@ -23,6 +25,10 @@ public class MainActivity extends AppCompatActivity implements RecipeAdapter.OnI
     private RecipeAdapter adapter;
     private TextView tvEmpty;
 
+    private boolean showOnlyFavorites = false;
+    private ImageView ivFavoritesIcon;
+
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -37,6 +43,17 @@ public class MainActivity extends AppCompatActivity implements RecipeAdapter.OnI
         fabAdd.setOnClickListener(v ->
                 startActivity(new Intent(MainActivity.this, AddRecipeActivity.class))
         );
+
+        LinearLayout btnFavorites = findViewById(R.id.btnFavorites);
+        ivFavoritesIcon = btnFavorites.findViewById(R.id.ivFavoriteIcon); // xml’deki ImageView
+
+        btnFavorites.setOnClickListener(v -> {
+            showOnlyFavorites = !showOnlyFavorites; // toggle
+            ivFavoritesIcon.setImageResource(showOnlyFavorites ?
+                    R.drawable.ic_favorite : R.drawable.ic_favorite_border);
+            loadRecipes(); // listeyi yenile
+        });
+
     }
 
     @Override
@@ -47,9 +64,16 @@ public class MainActivity extends AppCompatActivity implements RecipeAdapter.OnI
 
     private void loadRecipes() {
         new Thread(() -> {
-            List<Recipe> recipeList = RecipeDatabase.getInstance(this)
-                    .recipeDao()
-                    .getAllRecipes();
+            List<Recipe> recipeList;
+            if (showOnlyFavorites) {
+                recipeList = RecipeDatabase.getInstance(this)
+                        .recipeDao()
+                        .getFavoriteRecipes(); // DAO’da favorileri döndüren sorgu lazım
+            } else {
+                recipeList = RecipeDatabase.getInstance(this)
+                        .recipeDao()
+                        .getAllRecipes();
+            }
 
             runOnUiThread(() -> {
                 if (recipeList.isEmpty()) {
@@ -64,6 +88,7 @@ public class MainActivity extends AppCompatActivity implements RecipeAdapter.OnI
             });
         }).start();
     }
+
 
     @Override
     public void onItemClick(Recipe recipe) {

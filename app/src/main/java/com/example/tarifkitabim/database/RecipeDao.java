@@ -26,6 +26,9 @@ public interface RecipeDao {
     @Query("SELECT * FROM recipes ORDER BY id DESC")
     List<Recipe> getAllRecipes();
 
+    @Query("SELECT * FROM recipes WHERE favorite = 1 ORDER BY id DESC")
+    List<Recipe> getFavoriteRecipes();
+
     @Query("DELETE FROM recipes WHERE id = :id")
     void deleteRecipeById(int id);
 
