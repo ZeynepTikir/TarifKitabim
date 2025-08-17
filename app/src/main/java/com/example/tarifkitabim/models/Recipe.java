@@ -16,6 +16,7 @@ public class Recipe {
     private String steps;
     private int duration;
     private boolean favorite;
+    private int servings; // kaç kişilik
 
     // Getters ve Setters
     public int getId() { return id; }
@@ -41,4 +42,7 @@ public class Recipe {
 
     public boolean isFavorite() { return favorite; }
     public void setFavorite(boolean favorite) { this.favorite = favorite; }
+
+    public int getServings() { return servings; }
+    public void setServings(int servings) { this.servings = servings; }
 }

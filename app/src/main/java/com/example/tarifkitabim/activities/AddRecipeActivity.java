@@ -23,7 +23,7 @@ import java.util.concurrent.Executors;
 
 public class AddRecipeActivity extends AppCompatActivity {
 
-    private TextInputEditText etName, etCategory, etDescription, etDuration;
+    private TextInputEditText etName, etCategory, etDescription, etDuration, etServings;
     private MaterialButton btnSaveRecipe, btnAddIngredient, btnAddStep;
     private LinearLayout containerIngredients, containerSteps;
 
@@ -39,6 +39,7 @@ public class AddRecipeActivity extends AppCompatActivity {
         etCategory = findViewById(R.id.etCategory);
         etDescription = findViewById(R.id.etDescription);
         etDuration = findViewById(R.id.etDuration);
+        etServings = findViewById(R.id.etServings);
 
         btnSaveRecipe = findViewById(R.id.btnSaveRecipe);
         btnAddIngredient = findViewById(R.id.btnAddIngredient);
@@ -162,6 +163,8 @@ public class AddRecipeActivity extends AppCompatActivity {
                     etCategory.setText(recipe.getCategory());
                     etDescription.setText(recipe.getDescription());
                     etDuration.setText(String.valueOf(recipe.getDuration()));
+                    etServings.setText(String.valueOf(recipe.getServings()));
+
 
                     containerIngredients.removeAllViews();
                     containerSteps.removeAllViews();
@@ -185,22 +188,25 @@ public class AddRecipeActivity extends AppCompatActivity {
         String category = etCategory.getText().toString().trim();
         String description = etDescription.getText().toString().trim();
         String durationStr = etDuration.getText().toString().trim();
+        String servingsStr = etServings.getText().toString().trim();
+
 
         String ingredients = joinEditTextValues(containerIngredients);
         String steps = joinEditTextValues(containerSteps);
 
         if (TextUtils.isEmpty(name) || TextUtils.isEmpty(category) ||
                 TextUtils.isEmpty(ingredients) || TextUtils.isEmpty(steps) ||
-                TextUtils.isEmpty(durationStr)) {
+                TextUtils.isEmpty(durationStr) || TextUtils.isEmpty(servingsStr)) {
             Toast.makeText(this, "Lütfen tüm alanları doldurun", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        int duration;
+        int duration, servings;
         try {
             duration = Integer.parseInt(durationStr);
+            servings = Integer.parseInt(servingsStr);
         } catch (NumberFormatException e) {
-            Toast.makeText(this, "Süre sayı olmalı", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Süre ve Kişi Sayısı sayı olmalı", Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -211,6 +217,7 @@ public class AddRecipeActivity extends AppCompatActivity {
         recipe.setIngredients(ingredients);
         recipe.setSteps(steps);
         recipe.setDuration(duration);
+        recipe.setServings(servings);
         recipe.setFavorite(false);
 
         Executors.newSingleThreadExecutor().execute(() -> {

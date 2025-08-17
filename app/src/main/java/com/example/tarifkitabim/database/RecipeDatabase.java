@@ -8,7 +8,7 @@ import androidx.room.RoomDatabase;
 
 import com.example.tarifkitabim.models.Recipe;
 
-@Database(entities = {Recipe.class}, version = 1)
+@Database(entities = {Recipe.class}, version = 2)
 public abstract class RecipeDatabase extends RoomDatabase {
 
     private static RecipeDatabase instance;

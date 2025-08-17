@@ -20,7 +20,7 @@ import java.util.concurrent.Executors;
 
 public class RecipeDetailActivity extends AppCompatActivity {
 
-    private TextView tvDetailName, tvDetailCategory, tvDetailDescription, tvDetailSteps;
+    private TextView tvDetailName, tvDetailCategory, tvDetailDescription, tvDetailSteps, tvServings, tvDuration;
     private ImageView ivFavoriteDetail;
     private Recipe currentRecipe;
 
@@ -39,6 +39,8 @@ public class RecipeDetailActivity extends AppCompatActivity {
         tvDetailSteps = findViewById(R.id.tvDetailSteps);
         ingredientsContainer = findViewById(R.id.ingredientsContainer);
         ivFavoriteDetail = findViewById(R.id.ivFavoriteDetail);
+        tvServings = findViewById(R.id.tvServings);
+        tvDuration = findViewById(R.id.tvDuration);
 
         db = RecipeDatabase.getInstance(this);
 
@@ -70,6 +72,8 @@ public class RecipeDetailActivity extends AppCompatActivity {
         tvDetailName.setText(recipe.getName());
         tvDetailCategory.setText(recipe.getCategory());
         tvDetailDescription.setText(recipe.getDescription());
+        tvServings.setText("Kaç kişilik: " + recipe.getServings());
+        tvDuration.setText("Süre: " + recipe.getDuration() + " dk");
 
         // Yapılış adımlarını numaralandır ve numarayı bold yap
         String[] stepsArray = recipe.getSteps().split("\n");

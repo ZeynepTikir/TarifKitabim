@@ -137,13 +137,24 @@
             android:orientation="vertical"
             android:layout_marginBottom="20dp" />
 
-
-        <LinearLayout
-            android:id="@+id/containerSteps"
+        <!-- Kaç kişilik -->
+        <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:layout_marginBottom="20dp" />
+            android:layout_marginBottom="20dp"
+
+            app:boxCornerRadiusTopStart="12dp"
+            app:boxCornerRadiusTopEnd="12dp"
+            app:boxCornerRadiusBottomStart="12dp"
+            app:boxCornerRadiusBottomEnd="12dp">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etServings"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Kaç kişilik?"
+                android:inputType="number" />
+        </com.google.android.material.textfield.TextInputLayout>
 
 
         <!-- Süre -->
