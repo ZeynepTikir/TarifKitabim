@@ -5,6 +5,9 @@ import android.text.Html;
 import android.widget.CheckBox;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.ImageView;
+import android.widget.Toast;
+
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -18,6 +21,9 @@ import java.util.concurrent.Executors;
 public class RecipeDetailActivity extends AppCompatActivity {
 
     private TextView tvDetailName, tvDetailCategory, tvDetailDescription, tvDetailSteps;
+    private ImageView ivFavoriteDetail;
+    private Recipe currentRecipe;
+
     private LinearLayout ingredientsContainer;
     private RecipeDatabase db;
     private int recipeId;
@@ -32,6 +38,7 @@ public class RecipeDetailActivity extends AppCompatActivity {
         tvDetailDescription = findViewById(R.id.tvDetailDescription);
         tvDetailSteps = findViewById(R.id.tvDetailSteps);
         ingredientsContainer = findViewById(R.id.ingredientsContainer);
+        ivFavoriteDetail = findViewById(R.id.ivFavoriteDetail);
 
         db = RecipeDatabase.getInstance(this);
 
@@ -52,7 +59,9 @@ public class RecipeDetailActivity extends AppCompatActivity {
         Executors.newSingleThreadExecutor().execute(() -> {
             Recipe recipe = db.recipeDao().getRecipeById(recipeId);
             if (recipe != null) {
+                currentRecipe = recipe;
                 runOnUiThread(() -> showRecipeDetails(recipe));
+
             }
         });
     }
@@ -86,6 +95,35 @@ public class RecipeDetailActivity extends AppCompatActivity {
 
             ingredientsContainer.addView(checkBox);
         }
+
+        // Favori butonu görünümü güncelle
+        updateFavoriteIcon(recipe.isFavorite());
+
+        // Favori butonuna tıklama
+        ivFavoriteDetail.setOnClickListener(v -> {
+            boolean newFavorite = !recipe.isFavorite();
+            recipe.setFavorite(newFavorite);
+
+            Executors.newSingleThreadExecutor().execute(() -> {
+                db.recipeDao().updateRecipe(recipe);
+                runOnUiThread(() -> {
+                    updateFavoriteIcon(newFavorite);
+                    Toast.makeText(this,
+                            newFavorite ? "Favorilere eklendi" : "Favorilerden çıkarıldı",
+                            Toast.LENGTH_SHORT).show();
+                });
+            });
+        });
+
     }
+
+    private void updateFavoriteIcon(boolean isFavorite) {
+        if (isFavorite) {
+            ivFavoriteDetail.setImageResource(R.drawable.ic_favorite);
+        } else {
+            ivFavoriteDetail.setImageResource(R.drawable.ic_favorite_border);
+        }
+    }
+
 
 }
