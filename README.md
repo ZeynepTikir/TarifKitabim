@@ -1,19 +1,15 @@
-# Tarif Kitabım
+# TarifKitabim
 
-Android ile geliştirilen bir tarif uygulaması.
+An Android application for managing recipes.
 
-## Özellikler
-- Tarif ekleme, düzenleme ve silme
-- Favori tarifleri işaretleme
-- Tarif detaylarını görüntüleme
+## Features
+- Add, edit, and delete recipes
+- Mark recipes as favorites
+- Filter recipes by category or favorites
+- View recipe details with ingredients and steps
+- Preloaded sample recipes on first launch
 
-## Kurulum
-1. Repo’yu klonlayın:
-   git clone https://github.com/ZeynepTikir/TarifKitabim.git
-2. Android Studio ile açın
-3. Çalıştırın
-
-## Teknolojiler
+## Technologies
 - Java
 - Android Studio
 - Room Database
