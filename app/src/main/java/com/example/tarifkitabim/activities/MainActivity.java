@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.tarifkitabim.R;
 import com.example.tarifkitabim.adapters.RecipeAdapter;
+import com.example.tarifkitabim.database.RecipeDao;
 import com.example.tarifkitabim.database.RecipeDatabase;
 import com.example.tarifkitabim.models.Recipe;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
@@ -96,12 +97,57 @@ public class MainActivity extends AppCompatActivity implements RecipeAdapter.OnI
                     R.drawable.ic_favorite : R.drawable.ic_favorite_border);
             loadRecipes(); // listeyi yenile
         });
+
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        loadRecipes();
+        // Veritabanı boşsa hazır tarifleri ekle
+        new Thread(() -> {
+            RecipeDao dao = RecipeDatabase.getInstance(this).recipeDao();
+            if (dao.getAllRecipes().isEmpty()) {
+                // Mercimek Çorbası
+                Recipe r1 = new Recipe();
+                r1.setName("Mercimek Çorbası");
+                r1.setCategory("Çorba");
+                r1.setServings(4);
+                r1.setDuration(30);
+                r1.setDescription("Klasik mercimek çorbası tarifi.");
+                r1.setIngredients("1 su bardağı kırmızı mercimek\n1 adet soğan\n1 adet havuç\n1 tatlı kaşığı salça\n5 su bardağı su\nTuz\nKarabiber\nZeytinyağı");
+                r1.setSteps("Soğan ve havucu doğrayın.\nTencerede zeytinyağı ile kavurun.\nMercimek ve salçayı ekleyin.\nSuyu ekleyip mercimekler yumuşayana kadar pişirin.\nTuz ve karabiber ile tatlandırın.\nBlender ile pürüzsüz hale getirin ve servis yapın.");
+                r1.setFavorite(false);
+                dao.insertRecipe(r1);
+
+                // Spaghetti Bolognese
+                Recipe r2 = new Recipe();
+                r2.setName("Spaghetti Bolognese");
+                r2.setCategory("Ana Yemek");
+                r2.setServings(4);
+                r2.setDuration(40);
+                r2.setDescription("Klasik İtalyan makarna ve et sosu.");
+                r2.setIngredients("400g kıyma\n1 adet soğan\n2 diş sarımsak\n400g domates püresi\n350g spaghetti\nZeytinyağı\nTuz\nKarabiber\nFesleğen");
+                r2.setSteps("Spaghettiyi paket talimatına göre haşlayın.\nSoğan ve sarımsağı doğrayıp zeytinyağında kavurun.\nKıymayı ekleyip iyice pişirin.\nDomates püresini ekleyip sosu 15 dakika pişirin.\nTuz, karabiber ve fesleğen ile tatlandırın.\nHaşlanmış spaghettiyi sosla karıştırıp servis yapın.");
+                r2.setFavorite(false);
+                dao.insertRecipe(r2);
+
+                // Cheesecake
+                Recipe r3 = new Recipe();
+                r3.setName("Cheesecake");
+                r3.setCategory("Tatlı");
+                r3.setServings(6);
+                r3.setDuration(60);
+                r3.setDescription("Kremalı ve lezzetli cheesecake tarifi.");
+                r3.setIngredients("200g bisküvi\n100g tereyağı\n400g krem peynir\n200g toz şeker\n2 adet yumurta\n1 tatlı kaşığı vanilya\n200ml krema");
+                r3.setSteps("Bisküvileri rondodan geçirin ve tereyağı ile karıştırın.\nKarışımı kalıba bastırıp taban oluşturun.\nKrem peyniri ve şekeri çırpın.\nYumurtaları teker teker ekleyin.\nVanilya ve kremayı ekleyip karıştırın.\nHarcı tabanın üzerine dökün ve 180°C’de 40 dakika pişirin.\nSoğuduktan sonra buzdolabında 2 saat dinlendirin ve servis yapın.");
+                r3.setFavorite(false);
+                dao.insertRecipe(r3);
+            }
+
+
+            // UI güncelle
+            runOnUiThread(this::loadRecipes);
+        }).start();
     }
 
     private void loadRecipes() {
