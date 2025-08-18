@@ -55,6 +55,24 @@
         </LinearLayout>
     </RelativeLayout>
 
+    <!-- Kategori Butonları -->
+    <HorizontalScrollView
+        android:id="@+id/categoryScroll"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/topBar"
+        android:background="@color/back"
+        android:padding="8dp"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/categoryContainer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
+
+
     <!-- Boş Liste Mesajı -->
     <TextView
         android:id="@+id/tvEmpty"
@@ -70,7 +88,7 @@
         android:id="@+id/recyclerView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_below="@id/topBar"
+        android:layout_below="@id/categoryScroll"
         android:padding="8dp"
         android:clipToPadding="false" />
 

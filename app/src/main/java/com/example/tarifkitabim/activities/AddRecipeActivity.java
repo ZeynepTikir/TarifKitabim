@@ -4,6 +4,8 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.ArrayAdapter;
+import android.widget.AutoCompleteTextView;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
@@ -23,7 +25,8 @@ import java.util.concurrent.Executors;
 
 public class AddRecipeActivity extends AppCompatActivity {
 
-    private TextInputEditText etName, etCategory, etDescription, etDuration, etServings;
+    private TextInputEditText etName, etDescription, etDuration, etServings;
+    private AutoCompleteTextView spinnerCategory;
     private MaterialButton btnSaveRecipe, btnAddIngredient, btnAddStep;
     private LinearLayout containerIngredients, containerSteps;
 
@@ -36,7 +39,7 @@ public class AddRecipeActivity extends AppCompatActivity {
         setContentView(R.layout.activity_add_recipe);
 
         etName = findViewById(R.id.etName);
-        etCategory = findViewById(R.id.etCategory);
+        spinnerCategory = findViewById(R.id.spinnerCategory);
         etDescription = findViewById(R.id.etDescription);
         etDuration = findViewById(R.id.etDuration);
         etServings = findViewById(R.id.etServings);
@@ -49,6 +52,11 @@ public class AddRecipeActivity extends AppCompatActivity {
         containerSteps = findViewById(R.id.containerSteps);
 
         db = RecipeDatabase.getInstance(this);
+
+        //Kategoriler
+        String[] categories = {"Çorba", "Ana Yemek", "Tatlı", "Salata", "Hamur İşi"};
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_dropdown_item_1line, categories);
+        spinnerCategory.setAdapter(adapter);
 
         // İlk satırları ekleyelim
         addNewIngredientField("");
@@ -160,7 +168,7 @@ public class AddRecipeActivity extends AppCompatActivity {
             if (recipe != null) {
                 runOnUiThread(() -> {
                     etName.setText(recipe.getName());
-                    etCategory.setText(recipe.getCategory());
+                    spinnerCategory.setText(recipe.getCategory(), false);
                     etDescription.setText(recipe.getDescription());
                     etDuration.setText(String.valueOf(recipe.getDuration()));
                     etServings.setText(String.valueOf(recipe.getServings()));
@@ -185,7 +193,7 @@ public class AddRecipeActivity extends AppCompatActivity {
 
     private void saveOrUpdateRecipe() {
         String name = etName.getText().toString().trim();
-        String category = etCategory.getText().toString().trim();
+        String category = spinnerCategory.getText().toString().trim();
         String description = etDescription.getText().toString().trim();
         String durationStr = etDuration.getText().toString().trim();
         String servingsStr = etServings.getText().toString().trim();

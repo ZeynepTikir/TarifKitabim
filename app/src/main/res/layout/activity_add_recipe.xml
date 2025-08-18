@@ -40,15 +40,18 @@
             app:boxCornerRadiusTopStart="12dp"
             app:boxCornerRadiusTopEnd="12dp"
             app:boxCornerRadiusBottomStart="12dp"
-            app:boxCornerRadiusBottomEnd="12dp">
+            app:boxCornerRadiusBottomEnd="12dp"
+            app:endIconMode="dropdown_menu">
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etCategory"
+            <AutoCompleteTextView
+                android:id="@+id/spinnerCategory"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:padding="12dp"
                 android:hint="Kategori"
-                android:inputType="text" />
+                android:inputType="none"/>
         </com.google.android.material.textfield.TextInputLayout>
+
 
         <!-- Açıklama -->
         <com.google.android.material.textfield.TextInputLayout

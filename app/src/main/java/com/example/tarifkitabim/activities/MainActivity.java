@@ -17,6 +17,7 @@ import com.example.tarifkitabim.database.RecipeDatabase;
 import com.example.tarifkitabim.models.Recipe;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class MainActivity extends AppCompatActivity implements RecipeAdapter.OnItemClickListener {
@@ -28,11 +29,53 @@ public class MainActivity extends AppCompatActivity implements RecipeAdapter.OnI
     private boolean showOnlyFavorites = false;
     private ImageView ivFavoritesIcon;
 
+    private LinearLayout categoryContainer;
+    private String selectedCategory = null; // aktif kategori
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+
+        categoryContainer = findViewById(R.id.categoryContainer);
+
+        // Kategoriler
+        String[] categories = {"Çorba", "Ana Yemek", "Tatlı", "Salata", "Hamur İşi"};
+
+        // Dinamik buton ekleme
+        for (String cat : categories) {
+            TextView tv = new TextView(this);
+            tv.setText(cat);
+            tv.setPadding(32, 16, 32, 16);
+            tv.setBackgroundResource(R.drawable.bg_category); // selector arkaplan
+            tv.setTextColor(getResources().getColorStateList(R.color.category_text_selector));
+            tv.setTextSize(16);
+
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+            );
+            params.setMargins(8, 0, 8, 0);
+            tv.setLayoutParams(params);
+
+            tv.setOnClickListener(v -> {
+                if (selectedCategory != null && selectedCategory.equals(cat)) {
+                    // aynı kategoriye tekrar tıklandı -> kaldır
+                    selectedCategory = null;
+                    tv.setSelected(false);
+                } else {
+                    selectedCategory = cat;
+                    // tüm butonları resetle
+                    for (int i = 0; i < categoryContainer.getChildCount(); i++) {
+                        categoryContainer.getChildAt(i).setSelected(false);
+                    }
+                    tv.setSelected(true);
+                }
+                loadRecipes();
+            });
+
+            categoryContainer.addView(tv);
+        }
 
         recyclerView = findViewById(R.id.recyclerView);
         tvEmpty = findViewById(R.id.tvEmpty);
@@ -53,7 +96,6 @@ public class MainActivity extends AppCompatActivity implements RecipeAdapter.OnI
                     R.drawable.ic_favorite : R.drawable.ic_favorite_border);
             loadRecipes(); // listeyi yenile
         });
-
     }
 
     @Override
@@ -65,11 +107,32 @@ public class MainActivity extends AppCompatActivity implements RecipeAdapter.OnI
     private void loadRecipes() {
         new Thread(() -> {
             List<Recipe> recipeList;
-            if (showOnlyFavorites) {
+
+            if (selectedCategory != null && showOnlyFavorites) {
+                // Hem kategori hem favori filtresi aktif
+                List<Recipe> categoryList = RecipeDatabase.getInstance(this)
+                        .recipeDao()
+                        .getRecipesByCategory(selectedCategory);
+
+                recipeList = new ArrayList<>();
+                for (Recipe r : categoryList) {
+                    if (r.isFavorite()) {
+                        recipeList.add(r);
+                    }
+                }
+
+            } else if (selectedCategory != null) {
+                // Sadece kategori filtresi
                 recipeList = RecipeDatabase.getInstance(this)
                         .recipeDao()
-                        .getFavoriteRecipes(); // DAO’da favorileri döndüren sorgu lazım
+                        .getRecipesByCategory(selectedCategory);
+            } else if (showOnlyFavorites) {
+                // Sadece favori filtresi
+                recipeList = RecipeDatabase.getInstance(this)
+                        .recipeDao()
+                        .getFavoriteRecipes();
             } else {
+                // Hiç filtre yok
                 recipeList = RecipeDatabase.getInstance(this)
                         .recipeDao()
                         .getAllRecipes();
@@ -88,6 +151,7 @@ public class MainActivity extends AppCompatActivity implements RecipeAdapter.OnI
             });
         }).start();
     }
+
 
 
     @Override
